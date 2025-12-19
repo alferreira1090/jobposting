@@ -1,0 +1,42 @@
+# ==============================================================
+#
+#  Author:	123 (XC/EQS XC/EVI)
+#
+# Create date:  03/01/2024
+# Last Update:	03/01/2024
+#
+# Description:	Python packages
+#
+# ==============================================================
+
+# -------------------------------------------------------
+# Download python packages
+
+# Proxy is needed. Use PX.exe or other proxy
+
+# C:\work\00_dev\xcprovirt\Bosch_Web_Template_2024\>
+
+pip download --no-deps asgiref==3.7.2 --dest .\install\packages
+pip download --no-deps sqlparse==0.4.4 --dest .\install\packages
+pip download --no-deps tzdata==2024.1 --dest .\install\packages
+pip download --no-deps Django==4.2.9 --dest .\install\packages
+pip download --no-deps django-filter==23.5 --dest .\install\packages
+pip download --no-deps django-widget-tweaks==1.5.0 --dest .\install\packages
+pip download --no-deps djangorestframework==3.14.0 --dest .\install\packages
+pip download --no-deps zipp==3.17.0 --dest .\install\packages
+pip download --no-deps importlib-metadata==7.0.1 --dest .\install\packages
+pip download --no-deps Markdown==3.5.1 --dest .\install\packages
+pip download --no-deps mssql-django==1.4 --dest .\install\packages
+pip download --no-deps pip==24.0 --dest .\install\packages
+pip download --no-deps pyodbc==5.0.1 --dest .\install\packages
+pip download --no-deps pytz==2024.1 --dest .\install\packages
+pip download --no-deps setuptools==69.0.3 --dest .\install\packages
+pip download --no-deps typing_extensions==4.9.0 --dest .\install\packages
+pip download --no-deps urllib3==2.2.0 --dest .\install\packages
+pip download --no-deps wheel==0.42.0 --dest .\install\packages
+pip download --no-deps et-xmlfile==1.1.0 --dest .\install\packages
+pip download --no-deps openpyxl==3.1.2 --dest .\install\packages
+pip download --no-deps certifi==2024.2.2 --dest .\install\packages
+pip download --no-deps charset_normalizer==3.3.2 --dest .\install\packages
+pip download --no-deps idna==3.6 --dest .\install\packages
+pip download --no-deps requests==2.31.0 --dest .\install\packages

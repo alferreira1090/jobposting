@@ -1,0 +1,53 @@
+{% extends "layouts/jobposting_base.html" %}
+
+{% block title %}Apply for Position{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="mb-0">Apply for Position</h4>
+                </div>
+                <div class="card-body">
+                    <!-- Position Details -->
+                    <div class="alert alert-info">
+                        <h5>{{ position.title }}</h5>
+                        <p><strong>Department:</strong> {{ position.department }}</p>
+                        <p><strong>Location:</strong> {{ position.location }}</p>
+                        <p><strong>Description:</strong></p>
+                        <p>{{ position.description|linebreaks }}</p>
+                        <p><small class="text-muted">Posted on {{ position.created_at|date:"F d, Y" }}</small></p>
+                    </div>
+
+                    <!-- Application Form -->
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        {% if form.non_field_errors %}
+                            <div class="alert alert-danger">
+                                {{ form.non_field_errors }}
+                            </div>
+                        {% endif %}
+
+                        <div class="alert alert-warning">
+                            <strong>Confirm Application</strong>
+                            <p class="mb-0">By clicking "Submit Application" below, you confirm that you want to apply for this position. You can withdraw your application later if the position is still open.</p>
+                        </div>
+
+                        <div class="d-flex justify-content-between">
+                            <a href="{% url 'jobposting:position_browse' %}" class="btn btn-secondary">
+                                <i class="fas fa-arrow-left"></i> Back to Positions
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-paper-plane"></i> Submit Application
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

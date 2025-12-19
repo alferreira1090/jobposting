@@ -54,13 +54,14 @@ INSTALLED_APPS = [
     "widget_tweaks",
     "rest_framework",
     "bwt2024.apps.Bwt2024Config",
+    "jobposting.apps.JobpostingConfig",
 ]
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
-    "django.middleware.csrf.CsrfViewMiddleware",
+    "mysite.csrf_middleware.CustomCsrfViewMiddleware",  # Custom CSRF middleware
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "mysite.middleware.LogRequestsMiddleware",
@@ -69,8 +70,9 @@ MIDDLEWARE = [
 
 ROOT_URLCONF = "mysite.urls"
 
-# pvieira_todo LOGIN_REDIRECT_URL = 'home'   # Route defined in app/urls.py
-# pvieira_todo LOGOUT_REDIRECT_URL = 'home'  # Route defined in app/urls.py
+LOGIN_URL = 'login'  # URL name for login page
+LOGIN_REDIRECT_URL = 'home'   # Default redirect after login
+LOGOUT_REDIRECT_URL = 'home'  # Default redirect after logout
 
 AUTHENTICATION_TEMPLATE_DIR = BASE_DIR / 'authentication/templates'  # ROOT dir for templates
 
@@ -85,6 +87,7 @@ TEMPLATES = [
                 "django.template.context_processors.request",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
+                "jobposting.context_processors.user_role_context",
             ],
         },
     },

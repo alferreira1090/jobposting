@@ -29,7 +29,24 @@ def view_login(request):
             if user is not None:
                 login(request, user)
                 logger.info("Login: " + username)
-                return redirect("/")
+                
+                # Redirect based on user role
+                if user.is_staff:
+                    # Check if there's a 'next' parameter for redirect after login
+                    next_url = request.GET.get('next')
+                    if next_url:
+                        return redirect(next_url)
+                    return redirect('jobposting:manager_dashboard')
+                elif hasattr(user, 'candidate'):
+                    # Check if there's a 'next' parameter for redirect after login
+                    next_url = request.GET.get('next')
+                    if next_url:
+                        return redirect(next_url)
+                    return redirect('jobposting:candidate_dashboard')
+                else:
+                    # User is authenticated but has no role - redirect to registration
+                    messages.info(request, 'Please complete your candidate registration to continue.')
+                    return redirect('jobposting:candidate_register')
             else:    
                 msg = 'Invalid credentials'
                 logger.info("Invalid credentials: " + username)

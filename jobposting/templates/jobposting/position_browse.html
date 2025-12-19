@@ -1,0 +1,302 @@
+{% extends 'layouts/jobposting_base.html' %}
+{% load static %}
+
+{% block title %}Browse Positions{% endblock %}
+
+{% block stylesheets %}
+<!-- DataTables -->
+<link rel="stylesheet" href="{% static 'bwt2024/assets/plugins/datatables-bs4/css/dataTables.bootstrap4.min.css' %}">
+<link rel="stylesheet" href="{% static 'bwt2024/assets/plugins/datatables-responsive/css/responsive.bootstrap4.min.css' %}">
+{% endblock %}
+
+{% block content %}
+<!-- Content Wrapper. Contains page content -->
+<div class="content-wrapper">
+    <!-- Content Header (Page header) -->
+    <section class="content-header">
+        <div class="container-fluid">
+            <div class="row mb-2">
+                <div class="col-sm-6">
+                    <h1>Browse Open Positions</h1>
+                </div>
+                <div class="col-sm-6">
+                    <ol class="breadcrumb float-sm-right">
+                        <li class="breadcrumb-item"><a href="{% url 'jobposting:candidate_dashboard' %}">Dashboard</a></li>
+                        <li class="breadcrumb-item active">Browse Positions</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main content -->
+    <section class="content">
+        <div class="container-fluid">
+            
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+
+            <!-- Filter Section -->
+            <div class="row mb-3">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">Filter Positions</h3>
+                            <div class="card-tools">
+                                <button type="button" class="btn btn-tool" data-card-widget="collapse">
+                                    <i class="fas fa-minus"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <form method="get">
+                                <div class="row">
+                                    <div class="col-md-4 col-sm-6 mb-3">
+                                        <label for="{{ filter_form.department.id_for_label }}">Department:</label>
+                                        {{ filter_form.department }}
+                                    </div>
+                                    <div class="col-md-4 col-sm-6 mb-3">
+                                        <label for="{{ filter_form.location.id_for_label }}">Location:</label>
+                                        {{ filter_form.location }}
+                                    </div>
+                                    <div class="col-md-4 col-12 mb-3 d-flex align-items-end">
+                                        <div class="btn-group w-100" role="group">
+                                            <button type="submit" class="btn btn-primary">
+                                                <i class="fas fa-filter"></i> Filter
+                                            </button>
+                                            <a href="{% url 'jobposting:position_browse' %}" class="btn btn-secondary">
+                                                <i class="fas fa-times"></i> Clear
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Summary Info -->
+            <div class="row">
+                <div class="col-12 col-sm-6 col-md-6">
+                    <div class="info-box">
+                        <span class="info-box-icon bg-info elevation-1"><i class="fas fa-briefcase"></i></span>
+                        <div class="info-box-content">
+                            <span class="info-box-text">Total Open Positions</span>
+                            <span class="info-box-number">{{ total_open_positions }}</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-12 col-sm-6 col-md-6">
+                    <div class="info-box mb-3">
+                        <span class="info-box-icon bg-success elevation-1"><i class="fas fa-search"></i></span>
+                        <div class="info-box-content">
+                            <span class="info-box-text">Filtered Results</span>
+                            <span class="info-box-number">{{ filtered_count }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Positions List -->
+            <div class="row">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">Available Positions</h3>
+                        </div>
+                        <div class="card-body">
+                            {% if positions %}
+                                <div class="row">
+                                    {% for position in positions %}
+                                        <div class="col-md-6 col-lg-4 col-12 mb-4">
+                                            <div class="card h-100 job-posting-card">
+                                                <div class="card-header">
+                                                    <h5 class="card-title mb-0">{{ position.title }}</h5>
+                                                    <div class="card-tools">
+                                                        {% if position.id in applied_position_ids %}
+                                                            <span class="badge badge-success">
+                                                                <i class="fas fa-check"></i> Applied
+                                                            </span>
+                                                        {% else %}
+                                                            <span class="badge badge-primary">
+                                                                <i class="fas fa-door-open"></i> Open
+                                                            </span>
+                                                        {% endif %}
+                                                    </div>
+                                                </div>
+                                                <div class="card-body d-flex flex-column">
+                                                    <div class="mb-2">
+                                                        <strong><i class="fas fa-building"></i> Department:</strong> {{ position.department }}
+                                                    </div>
+                                                    <div class="mb-2">
+                                                        <strong><i class="fas fa-map-marker-alt"></i> Location:</strong> {{ position.location }}
+                                                    </div>
+                                                    <div class="mb-3 flex-grow-1">
+                                                        <strong>Description:</strong>
+                                                        <p class="text-muted">
+                                                            {% if position.description|length > 150 %}
+                                                                {{ position.description|truncatewords:25 }}...
+                                                            {% else %}
+                                                                {{ position.description }}
+                                                            {% endif %}
+                                                        </p>
+                                                    </div>
+                                                    <div class="mt-auto">
+                                                        <small class="text-muted">
+                                                            <i class="fas fa-calendar"></i> Posted: {{ position.created_at|date:"M d, Y" }}
+                                                        </small>
+                                                        <div class="mt-2">
+                                                            <div class="btn-group w-100" role="group">
+                                                                {% if position.id in applied_position_ids %}
+                                                                    <button class="btn btn-success btn-sm" disabled>
+                                                                        <i class="fas fa-check"></i> Applied
+                                                                    </button>
+                                                                {% else %}
+                                                                    <a href="{% url 'jobposting:application_create' position_pk=position.pk %}" class="btn btn-primary btn-sm">
+                                                                        <i class="fas fa-paper-plane"></i> Apply
+                                                                    </a>
+                                                                {% endif %}
+                                                                <button class="btn btn-outline-info btn-sm" data-toggle="modal" data-target="#positionModal{{ position.id }}">
+                                                                    <i class="fas fa-eye"></i> Details
+                                                                </button>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <!-- Position Detail Modal -->
+                                        <div class="modal fade" id="positionModal{{ position.id }}" tabindex="-1" role="dialog" aria-labelledby="positionModalLabel{{ position.id }}" aria-hidden="true">
+                                            <div class="modal-dialog modal-lg" role="document">
+                                                <div class="modal-content">
+                                                    <div class="modal-header">
+                                                        <h5 class="modal-title" id="positionModalLabel{{ position.id }}">{{ position.title }}</h5>
+                                                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                                            <span aria-hidden="true">&times;</span>
+                                                        </button>
+                                                    </div>
+                                                    <div class="modal-body">
+                                                        <div class="row">
+                                                            <div class="col-md-6">
+                                                                <strong><i class="fas fa-building"></i> Department:</strong> {{ position.department }}
+                                                            </div>
+                                                            <div class="col-md-6">
+                                                                <strong><i class="fas fa-map-marker-alt"></i> Location:</strong> {{ position.location }}
+                                                            </div>
+                                                        </div>
+                                                        <div class="row mt-2">
+                                                            <div class="col-md-6">
+                                                                <strong><i class="fas fa-calendar"></i> Posted:</strong> {{ position.created_at|date:"M d, Y" }}
+                                                            </div>
+                                                            <div class="col-md-6">
+                                                                <strong><i class="fas fa-info-circle"></i> Status:</strong> 
+                                                                <span class="badge badge-success">Open</span>
+                                                            </div>
+                                                        </div>
+                                                        <hr>
+                                                        <div>
+                                                            <strong>Description:</strong>
+                                                            <p class="mt-2">{{ position.description|linebreaks }}</p>
+                                                        </div>
+                                                    </div>
+                                                    <div class="modal-footer">
+                                                        {% if position.id in applied_position_ids %}
+                                                            <button class="btn btn-success" disabled>
+                                                                <i class="fas fa-check"></i> Already Applied
+                                                            </button>
+                                                        {% else %}
+                                                            <a href="{% url 'jobposting:application_create' position_pk=position.pk %}" class="btn btn-primary">
+                                                                <i class="fas fa-paper-plane"></i> Apply for this Position
+                                                            </a>
+                                                        {% endif %}
+                                                        <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    {% endfor %}
+                                </div>
+
+                                <!-- Pagination -->
+                                {% if is_paginated %}
+                                    <div class="row">
+                                        <div class="col-12">
+                                            <nav aria-label="Positions pagination">
+                                                <ul class="pagination justify-content-center">
+                                                    {% if page_obj.has_previous %}
+                                                        <li class="page-item">
+                                                            <a class="page-link" href="?{% if request.GET.department %}department={{ request.GET.department }}&{% endif %}{% if request.GET.location %}location={{ request.GET.location }}&{% endif %}page=1">First</a>
+                                                        </li>
+                                                        <li class="page-item">
+                                                            <a class="page-link" href="?{% if request.GET.department %}department={{ request.GET.department }}&{% endif %}{% if request.GET.location %}location={{ request.GET.location }}&{% endif %}page={{ page_obj.previous_page_number }}">Previous</a>
+                                                        </li>
+                                                    {% endif %}
+                                                    
+                                                    <li class="page-item active">
+                                                        <span class="page-link">
+                                                            Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+                                                        </span>
+                                                    </li>
+                                                    
+                                                    {% if page_obj.has_next %}
+                                                        <li class="page-item">
+                                                            <a class="page-link" href="?{% if request.GET.department %}department={{ request.GET.department }}&{% endif %}{% if request.GET.location %}location={{ request.GET.location }}&{% endif %}page={{ page_obj.next_page_number }}">Next</a>
+                                                        </li>
+                                                        <li class="page-item">
+                                                            <a class="page-link" href="?{% if request.GET.department %}department={{ request.GET.department }}&{% endif %}{% if request.GET.location %}location={{ request.GET.location }}&{% endif %}page={{ page_obj.paginator.num_pages }}">Last</a>
+                                                        </li>
+                                                    {% endif %}
+                                                </ul>
+                                            </nav>
+                                        </div>
+                                    </div>
+                                {% endif %}
+                            {% else %}
+                                <div class="text-center py-4">
+                                    <i class="fas fa-search fa-3x text-muted mb-3"></i>
+                                    <h4 class="text-muted">No positions found</h4>
+                                    {% if request.GET.department or request.GET.location %}
+                                        <p class="text-muted">No positions match your current filter criteria. Try adjusting your filters or clearing them to see all available positions.</p>
+                                        <a href="{% url 'jobposting:position_browse' %}" class="btn btn-primary">
+                                            <i class="fas fa-times"></i> Clear Filters
+                                        </a>
+                                    {% else %}
+                                        <p class="text-muted">There are currently no open positions available. Please check back later.</p>
+                                    {% endif %}
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+{% endblock %}
+
+{% block javascripts %}
+<!-- DataTables  & Plugins -->
+<script src="{% static 'bwt2024/assets/plugins/datatables/jquery.dataTables.min.js' %}"></script>
+<script src="{% static 'bwt2024/assets/plugins/datatables-bs4/js/dataTables.bootstrap4.min.js' %}"></script>
+<script src="{% static 'bwt2024/assets/plugins/datatables-responsive/js/dataTables.responsive.min.js' %}"></script>
+<script src="{% static 'bwt2024/assets/plugins/datatables-responsive/js/responsive.bootstrap4.min.js' %}"></script>
+
+<script>
+$(document).ready(function() {
+    // Auto-collapse filter card if no filters are applied
+    {% if not request.GET.department and not request.GET.location %}
+        $('[data-card-widget="collapse"]').trigger('click');
+    {% endif %}
+});
+</script>
+{% endblock %}

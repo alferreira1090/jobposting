@@ -1,0 +1,193 @@
+{% extends 'layouts/jobposting_base.html' %}
+{% load static %}
+
+{% block title %}Position Management{% endblock %}
+
+{% block stylesheets %}
+<!-- DataTables -->
+<link rel="stylesheet" href="{% static 'bwt2024/assets/plugins/datatables-bs4/css/dataTables.bootstrap4.min.css' %}">
+<link rel="stylesheet" href="{% static 'bwt2024/assets/plugins/datatables-responsive/css/responsive.bootstrap4.min.css' %}">
+<link rel="stylesheet" href="{% static 'bwt2024/assets/plugins/datatables-buttons/css/buttons.bootstrap4.min.css' %}">
+{% endblock %}
+
+{% block content %}
+<!-- Content Wrapper. Contains page content -->
+<div class="content-wrapper">
+    <!-- Content Header (Page header) -->
+    <section class="content-header">
+        <div class="container-fluid">
+            <div class="row mb-2">
+                <div class="col-sm-6">
+                    <h1>Position Management</h1>
+                </div>
+                <div class="col-sm-6">
+                    <ol class="breadcrumb float-sm-right">
+                        <li class="breadcrumb-item"><a href="{% url 'jobposting:manager_dashboard' %}">Dashboard</a></li>
+                        <li class="breadcrumb-item active">Positions</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main content -->
+    <section class="content">
+        <div class="container-fluid">
+            
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+
+            <!-- Info boxes -->
+            <div class="row">
+                <div class="col-12 col-sm-6 col-md-4">
+                    <div class="info-box">
+                        <span class="info-box-icon bg-info elevation-1"><i class="fas fa-briefcase"></i></span>
+                        <div class="info-box-content">
+                            <span class="info-box-text">Total Positions</span>
+                            <span class="info-box-number">{{ total_positions }}</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-12 col-sm-6 col-md-4">
+                    <div class="info-box mb-3">
+                        <span class="info-box-icon bg-success elevation-1"><i class="fas fa-door-open"></i></span>
+                        <div class="info-box-content">
+                            <span class="info-box-text">Open Positions</span>
+                            <span class="info-box-number">{{ open_positions }}</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-12 col-sm-6 col-md-4">
+                    <div class="info-box mb-3">
+                        <span class="info-box-icon bg-warning elevation-1"><i class="fas fa-door-closed"></i></span>
+                        <div class="info-box-content">
+                            <span class="info-box-text">Closed Positions</span>
+                            <span class="info-box-number">{{ closed_positions }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">Your Positions</h3>
+                            <div class="card-tools">
+                                <a href="{% url 'jobposting:position_create' %}" class="btn btn-primary btn-sm">
+                                    <i class="fas fa-plus"></i> Create New Position
+                                </a>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            {% if positions %}
+                                <table id="positionsTable" class="table table-bordered table-striped">
+                                    <thead>
+                                        <tr>
+                                            <th>Title</th>
+                                            <th>Department</th>
+                                            <th>Location</th>
+                                            <th>Status</th>
+                                            <th>Applications</th>
+                                            <th>Created</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for position in positions %}
+                                            <tr>
+                                                <td>{{ position.title }}</td>
+                                                <td>{{ position.department }}</td>
+                                                <td>{{ position.location }}</td>
+                                                <td>
+                                                    {% if position.status == 'open' %}
+                                                        <span class="badge badge-success">Open</span>
+                                                    {% else %}
+                                                        <span class="badge badge-warning">Closed</span>
+                                                    {% endif %}
+                                                </td>
+                                                <td>
+                                                    <span class="badge badge-info">{{ position.application_set.count }}</span>
+                                                </td>
+                                                <td>{{ position.created_at|date:"M d, Y" }}</td>
+                                                <td>
+                                                    <div class="btn-group" role="group">
+                                                        <a href="{% url 'jobposting:position_update' position.pk %}" 
+                                                           class="btn btn-sm btn-outline-primary" title="Edit">
+                                                            <i class="fas fa-edit"></i>
+                                                        </a>
+                                                        {% if position.application_set.count > 0 %}
+                                                            <a href="{% url 'jobposting:position_applications' position.pk %}" 
+                                                               class="btn btn-sm btn-outline-info" title="View Applications">
+                                                                <i class="fas fa-users"></i>
+                                                            </a>
+                                                        {% endif %}
+                                                        {% if position.status == 'open' %}
+                                                            <a href="{% url 'jobposting:position_close' position.pk %}" 
+                                                               class="btn btn-sm btn-outline-warning" title="Close Position"
+                                                               onclick="return confirm('Are you sure you want to close this position?')">
+                                                                <i class="fas fa-door-closed"></i>
+                                                            </a>
+                                                        {% else %}
+                                                            <a href="{% url 'jobposting:position_reopen' position.pk %}" 
+                                                               class="btn btn-sm btn-outline-success" title="Reopen Position"
+                                                               onclick="return confirm('Are you sure you want to reopen this position?')">
+                                                                <i class="fas fa-door-open"></i>
+                                                            </a>
+                                                        {% endif %}
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            {% else %}
+                                <div class="text-center py-4">
+                                    <i class="fas fa-briefcase fa-3x text-muted mb-3"></i>
+                                    <h4 class="text-muted">No positions yet</h4>
+                                    <p class="text-muted">You haven't created any positions yet. Click the button above to create your first position.</p>
+                                    <a href="{% url 'jobposting:position_create' %}" class="btn btn-primary">
+                                        <i class="fas fa-plus"></i> Create Your First Position
+                                    </a>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+{% endblock %}
+
+{% block javascripts %}
+<!-- DataTables  & Plugins -->
+<script src="{% static 'bwt2024/assets/plugins/datatables/jquery.dataTables.min.js' %}"></script>
+<script src="{% static 'bwt2024/assets/plugins/datatables-bs4/js/dataTables.bootstrap4.min.js' %}"></script>
+<script src="{% static 'bwt2024/assets/plugins/datatables-responsive/js/dataTables.responsive.min.js' %}"></script>
+<script src="{% static 'bwt2024/assets/plugins/datatables-responsive/js/responsive.bootstrap4.min.js' %}"></script>
+<script src="{% static 'bwt2024/assets/plugins/datatables-buttons/js/dataTables.buttons.min.js' %}"></script>
+<script src="{% static 'bwt2024/assets/plugins/datatables-buttons/js/buttons.bootstrap4.min.js' %}"></script>
+
+<script>
+$(function () {
+    $("#positionsTable").DataTable({
+        "responsive": true,
+        "lengthChange": false,
+        "autoWidth": false,
+        "order": [[ 5, "desc" ]], // Sort by created date descending
+        "columnDefs": [
+            { "orderable": false, "targets": 6 } // Disable sorting on Actions column
+        ]
+    });
+});
+</script>
+{% endblock %}

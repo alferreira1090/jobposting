@@ -16,9 +16,14 @@ urlpatterns = [
     #path('api/', include('bwt2024.urls')),
 
     path("",            include("authentication.urls")),   # Auth routes - login
+    path("",            include("jobposting.urls")),       # Job posting routes
     path("",            include("bwt2024.urls")),
 ]
 
+# Custom error handlers
+handler403 = 'mysite.error_handlers.handler403'
+handler404 = 'mysite.error_handlers.handler404'
+handler500 = 'mysite.error_handlers.handler500'
 
 # # remove on production
 # if not settings.DEBUG:

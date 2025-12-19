@@ -1,0 +1,308 @@
+{% extends 'layouts/jobposting_base.html' %}
+{% load static %}
+
+{% block title %}Manager Dashboard{% endblock %}
+
+{% block stylesheets %}
+<!-- DataTables -->
+<link rel="stylesheet" href="{% static 'bwt2024/assets/plugins/datatables-bs4/css/dataTables.bootstrap4.min.css' %}">
+<link rel="stylesheet" href="{% static 'bwt2024/assets/plugins/datatables-responsive/css/responsive.bootstrap4.min.css' %}">
+{% endblock %}
+
+{% block content %}
+<!-- Content Wrapper. Contains page content -->
+<div class="content-wrapper">
+    <!-- Content Header (Page header) -->
+    <section class="content-header">
+        <div class="container-fluid">
+            <div class="row mb-2">
+                <div class="col-sm-6">
+                    <h1>Manager Dashboard</h1>
+                </div>
+                <div class="col-sm-6">
+                    <ol class="breadcrumb float-sm-right">
+                        <li class="breadcrumb-item active">Dashboard</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main content -->
+    <section class="content">
+        <div class="container-fluid">
+            
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+
+            <!-- Welcome Section -->
+            <div class="row">
+                <div class="col-12">
+                    <div class="card card-primary">
+                        <div class="card-header">
+                            <h3 class="card-title">
+                                <i class="fas fa-user-tie mr-2"></i>
+                                Welcome, {{ user.first_name|default:user.username }}!
+                            </h3>
+                        </div>
+                        <div class="card-body">
+                            <p class="mb-0">Manage your job postings and review applications from internal candidates.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Statistics Cards -->
+            <div class="row">
+                <div class="col-lg-3 col-6">
+                    <div class="small-box bg-info">
+                        <div class="inner">
+                            <h3>{{ total_positions }}</h3>
+                            <p>Total Positions</p>
+                        </div>
+                        <div class="icon">
+                            <i class="fas fa-briefcase"></i>
+                        </div>
+                        <a href="{% url 'jobposting:position_list' %}" class="small-box-footer">
+                            View All <i class="fas fa-arrow-circle-right"></i>
+                        </a>
+                    </div>
+                </div>
+                <div class="col-lg-3 col-6">
+                    <div class="small-box bg-success">
+                        <div class="inner">
+                            <h3>{{ open_positions }}</h3>
+                            <p>Open Positions</p>
+                        </div>
+                        <div class="icon">
+                            <i class="fas fa-door-open"></i>
+                        </div>
+                        <a href="{% url 'jobposting:position_create' %}" class="small-box-footer">
+                            Create New <i class="fas fa-arrow-circle-right"></i>
+                        </a>
+                    </div>
+                </div>
+                <div class="col-lg-3 col-6">
+                    <div class="small-box bg-warning">
+                        <div class="inner">
+                            <h3>{{ closed_positions }}</h3>
+                            <p>Closed Positions</p>
+                        </div>
+                        <div class="icon">
+                            <i class="fas fa-door-closed"></i>
+                        </div>
+                        <a href="{% url 'jobposting:position_list' %}" class="small-box-footer">
+                            Manage <i class="fas fa-arrow-circle-right"></i>
+                        </a>
+                    </div>
+                </div>
+                <div class="col-lg-3 col-6">
+                    <div class="small-box bg-danger">
+                        <div class="inner">
+                            <h3>{{ total_applications }}</h3>
+                            <p>Total Applications</p>
+                        </div>
+                        <div class="icon">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <a href="{% url 'jobposting:manager_applications' %}" class="small-box-footer">
+                            Review <i class="fas fa-arrow-circle-right"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <!-- Positions with Application Counts -->
+                <div class="col-md-8">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">
+                                <i class="fas fa-briefcase mr-2"></i>
+                                Your Positions
+                            </h3>
+                            <div class="card-tools">
+                                <a href="{% url 'jobposting:position_create' %}" class="btn btn-primary btn-sm">
+                                    <i class="fas fa-plus"></i> Create Position
+                                </a>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            {% if positions_with_counts %}
+                                <div class="table-responsive">
+                                    <table class="table table-striped">
+                                        <thead>
+                                            <tr>
+                                                <th>Position</th>
+                                                <th>Department</th>
+                                                <th>Status</th>
+                                                <th>Applications</th>
+                                                <th>Actions</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {% for item in positions_with_counts %}
+                                                <tr>
+                                                    <td>
+                                                        <strong>{{ item.position.title }}</strong><br>
+                                                        <small class="text-muted">{{ item.position.location }}</small>
+                                                    </td>
+                                                    <td>{{ item.position.department }}</td>
+                                                    <td>
+                                                        {% if item.position.status == 'open' %}
+                                                            <span class="badge badge-success">Open</span>
+                                                        {% else %}
+                                                            <span class="badge badge-warning">Closed</span>
+                                                        {% endif %}
+                                                    </td>
+                                                    <td>
+                                                        {% if item.application_count > 0 %}
+                                                            <a href="{% url 'jobposting:position_applications' item.position.pk %}" 
+                                                               class="badge badge-info">
+                                                                {{ item.application_count }} application{{ item.application_count|pluralize }}
+                                                            </a>
+                                                        {% else %}
+                                                            <span class="badge badge-secondary">No applications</span>
+                                                        {% endif %}
+                                                    </td>
+                                                    <td>
+                                                        <div class="btn-group btn-group-sm" role="group">
+                                                            <a href="{% url 'jobposting:position_update' item.position.pk %}" 
+                                                               class="btn btn-outline-primary" title="Edit">
+                                                                <i class="fas fa-edit"></i>
+                                                            </a>
+                                                            {% if item.application_count > 0 %}
+                                                                <a href="{% url 'jobposting:position_applications' item.position.pk %}" 
+                                                                   class="btn btn-outline-info" title="View Applications">
+                                                                    <i class="fas fa-users"></i>
+                                                                </a>
+                                                            {% endif %}
+                                                        </div>
+                                                    </td>
+                                                </tr>
+                                            {% endfor %}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            {% else %}
+                                <div class="text-center py-4">
+                                    <i class="fas fa-briefcase fa-3x text-muted mb-3"></i>
+                                    <h5 class="text-muted">No positions yet</h5>
+                                    <p class="text-muted">Create your first position to start receiving applications.</p>
+                                    <a href="{% url 'jobposting:position_create' %}" class="btn btn-primary">
+                                        <i class="fas fa-plus"></i> Create Your First Position
+                                    </a>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Applications -->
+                <div class="col-md-4">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">
+                                <i class="fas fa-clock mr-2"></i>
+                                Recent Applications
+                            </h3>
+                            <div class="card-tools">
+                                <a href="{% url 'jobposting:manager_applications' %}" class="btn btn-tool">
+                                    <i class="fas fa-external-link-alt"></i>
+                                </a>
+                            </div>
+                        </div>
+                        <div class="card-body p-0">
+                            {% if recent_applications %}
+                                <ul class="list-group list-group-flush">
+                                    {% for application in recent_applications %}
+                                        <li class="list-group-item">
+                                            <div class="d-flex justify-content-between align-items-start">
+                                                <div class="flex-grow-1">
+                                                    <h6 class="mb-1">{{ application.candidate.name }}</h6>
+                                                    <p class="mb-1 text-muted small">{{ application.position.title }}</p>
+                                                    <small class="text-muted">{{ application.applied_at|timesince }} ago</small>
+                                                </div>
+                                                <a href="{% url 'jobposting:application_detail' application.pk %}" 
+                                                   class="btn btn-sm btn-outline-primary">
+                                                    <i class="fas fa-eye"></i>
+                                                </a>
+                                            </div>
+                                        </li>
+                                    {% endfor %}
+                                </ul>
+                                {% if total_applications > 10 %}
+                                    <div class="card-footer text-center">
+                                        <a href="{% url 'jobposting:manager_applications' %}" class="btn btn-sm btn-primary">
+                                            View All {{ total_applications }} Applications
+                                        </a>
+                                    </div>
+                                {% endif %}
+                            {% else %}
+                                <div class="text-center py-4">
+                                    <i class="fas fa-inbox fa-2x text-muted mb-2"></i>
+                                    <p class="text-muted mb-0">No applications yet</p>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="row">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">
+                                <i class="fas fa-bolt mr-2"></i>
+                                Quick Actions
+                            </h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-3 col-sm-6">
+                                    <a href="{% url 'jobposting:position_create' %}" class="btn btn-app">
+                                        <i class="fas fa-plus"></i> Create Position
+                                    </a>
+                                </div>
+                                <div class="col-md-3 col-sm-6">
+                                    <a href="{% url 'jobposting:position_list' %}" class="btn btn-app">
+                                        <i class="fas fa-list"></i> Manage Positions
+                                    </a>
+                                </div>
+                                <div class="col-md-3 col-sm-6">
+                                    <a href="{% url 'jobposting:manager_applications' %}" class="btn btn-app">
+                                        <i class="fas fa-users"></i> Review Applications
+                                    </a>
+                                </div>
+                                <div class="col-md-3 col-sm-6">
+                                    <a href="{% url 'logout' %}" class="btn btn-app">
+                                        <i class="fas fa-sign-out-alt"></i> Logout
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+{% endblock %}
+
+{% block javascripts %}
+<!-- DataTables  & Plugins -->
+<script src="{% static 'bwt2024/assets/plugins/datatables/jquery.dataTables.min.js' %}"></script>
+<script src="{% static 'bwt2024/assets/plugins/datatables-bs4/js/dataTables.bootstrap4.min.js' %}"></script>
+<script src="{% static 'bwt2024/assets/plugins/datatables-responsive/js/dataTables.responsive.min.js' %}"></script>
+<script src="{% static 'bwt2024/assets/plugins/datatables-responsive/js/responsive.bootstrap4.min.js' %}"></script>
+{% endblock %}

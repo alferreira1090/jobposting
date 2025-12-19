@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+{% load static %}
+
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>BWT 2024 - Candidate Dashboard | XC/EVI</title>
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="{% static 'bwt2024/assets/plugins/fontawesome-free/css/all.min.css' %}">
+    <!-- Theme style -->
+    <link rel="stylesheet" href="{% static 'bwt2024/assets/dist/css/adminlte.min.css' %}">
+
+    <link rel="icon" type="image/x-icon" href="{% static 'bwt2024/favicon.ico' %}">
+</head>
+
+<body class="hold-transition sidebar-mini">
+    <div class="wrapper">
+        <div class="content-wrapper">
+            <div class="content-header">
+                <div class="container-fluid">
+                    <div class="row mb-2">
+                        <div class="col-sm-6">
+                            <h1 class="m-0">Candidate Dashboard</h1>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <section class="content">
+                <div class="container-fluid">
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="card">
+                                <div class="card-body">
+                                    <h5>Welcome, {{ user.first_name|default:user.username }}!</h5>
+                                    <p>This is a placeholder for the candidate dashboard. Full functionality will be implemented in later tasks.</p>
+                                    <a href="{% url 'logout' %}" class="btn btn-secondary">Logout</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <!-- scripts content -->
+    {% include 'includes/scripts.html' %}
+</body>
+
+</html>

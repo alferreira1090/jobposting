@@ -1,0 +1,68 @@
+{% load static %}
+
+<!-- Job Posting Navigation Section -->
+{% if request.user.is_authenticated %}
+    <li class="nav-header">Job Posting System</li>
+    
+    {% if request.user.is_staff %}
+        <!-- Manager Navigation -->
+        <li class="nav-item">
+            <a href="{% url 'jobposting:manager_dashboard' %}" class="nav-link {% if 'manager_dashboard' in request.resolver_match.url_name %}active{% endif %}">
+                <i class="nav-icon fas fa-tachometer-alt"></i>
+                <p>Manager Dashboard</p>
+            </a>
+        </li>
+        
+        <li class="nav-item">
+            <a href="{% url 'jobposting:position_list' %}" class="nav-link {% if 'position_list' in request.resolver_match.url_name %}active{% endif %}">
+                <i class="nav-icon fas fa-briefcase"></i>
+                <p>Manage Positions</p>
+            </a>
+        </li>
+        
+        <li class="nav-item">
+            <a href="{% url 'jobposting:position_create' %}" class="nav-link {% if 'position_create' in request.resolver_match.url_name %}active{% endif %}">
+                <i class="nav-icon fas fa-plus-circle"></i>
+                <p>Create Position</p>
+            </a>
+        </li>
+        
+        <li class="nav-item">
+            <a href="{% url 'jobposting:manager_applications' %}" class="nav-link {% if 'manager_applications' in request.resolver_match.url_name %}active{% endif %}">
+                <i class="nav-icon fas fa-users"></i>
+                <p>Review Applications</p>
+            </a>
+        </li>
+    {% else %}
+        <!-- Candidate Navigation -->
+        <li class="nav-item">
+            <a href="{% url 'jobposting:candidate_dashboard' %}" class="nav-link {% if 'candidate_dashboard' in request.resolver_match.url_name %}active{% endif %}">
+                <i class="nav-icon fas fa-user"></i>
+                <p>My Dashboard</p>
+            </a>
+        </li>
+        
+        <li class="nav-item">
+            <a href="{% url 'jobposting:position_browse' %}" class="nav-link {% if 'position_browse' in request.resolver_match.url_name %}active{% endif %}">
+                <i class="nav-icon fas fa-search"></i>
+                <p>Browse Positions</p>
+            </a>
+        </li>
+        
+        <li class="nav-item">
+            <a href="{% url 'jobposting:candidate_applications' %}" class="nav-link {% if 'candidate_applications' in request.resolver_match.url_name %}active{% endif %}">
+                <i class="nav-icon fas fa-file-alt"></i>
+                <p>My Applications</p>
+            </a>
+        </li>
+    {% endif %}
+{% else %}
+    <!-- Unauthenticated users -->
+    <li class="nav-header">Job Posting System</li>
+    <li class="nav-item">
+        <a href="{% url 'jobposting:candidate_register' %}" class="nav-link">
+            <i class="nav-icon fas fa-user-plus"></i>
+            <p>Register as Candidate</p>
+        </a>
+    </li>
+{% endif %}
